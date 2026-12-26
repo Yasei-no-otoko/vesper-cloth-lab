@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071418">
+  <meta name="description" content="An interactive WebGPU cloth simulation by VESPER. Pull the fabric, change the wind, and watch a shirt slide over a moving mannequin’s arms.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="VESPER · Cloth Lab">
+  <meta property="og:description" content="Try on two simulated garments. Grab and stretch 14,760 cloth vertices in real time with WebGPU and WebAssembly.">
+  <meta property="og:image" content="./assets/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The VESPER fitting mannequin in an indigo shirt and teal boxers.">
+  <meta name="twitter:image" content="./assets/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="VESPER · Cloth Lab">
+  <meta name="twitter:description" content="Interactive clothing physics in your browser. Try the sleeves, turn on the wind and pull the fabric.">
+  <title>VESPER · Cloth Lab</title>
+  <link rel="preload" href="./assets/caslon.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/dmsans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./src/ui.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="vesper-mark" viewBox="0 0 164 32">
+      <path d="M2 3l7.5 26L17 3 M46 3H31v26h15M31 16h13
+               M74 6C64-4 51 10 67 16S70 36 60 26 M89 29V3h9a6.5 6.5 0 0 1 0 13h-9
+               M133 3h-15v26h15m-15-13h13 M147 29V3h8a6.5 6.5 0 0 1 0 13h-8m7 0 8 13"/>
+    </symbol>
+    <symbol id="i-boxers" viewBox="0 0 24 24">
+      <path d="M3.5 5h17l1.5 14h-8.3L12 14l-1.7 5H2zM3.2 8h17.6M9 8l1.2 5M15 8l-1.2 5"/>
+    </symbol>
+    <symbol id="i-shirt" viewBox="0 0 24 24">
+      <path d="M8.6 3.5 5 4.8 1.5 10 6 12.4l1-1.7v10h10v-10l1 1.7 4.5-2.4L19 4.8l-3.6-1.3a3.4 3.4 0 0 1-6.8 0ZM7 18h10"/>
+    </symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24">
+      <path d="M12 2.7C9 7 5.3 11 5.3 14.8a6.7 6.7 0 0 0 13.4 0C18.7 11 15 7 12 2.7ZM8.6 14.5a3.5 3.5 0 0 0 3.5 3.5"/>
+    </symbol>
+    <symbol id="i-wind" viewBox="0 0 24 24">
+      <path d="M2 8h9a2.7 2.7 0 1 0-2.6-3.4M4 12h15a2.7 2.7 0 1 0-2.6-3.4M2 16h12a2.7 2.7 0 1 1-2.6 3.4"/>
+    </symbol>
+    <symbol id="i-motion" viewBox="0 0 24 24">
+      <circle cx="15" cy="4" r="2"/>
+      <path d="m4 11 4-4 5 1 4 4 4-1m-8-3-3.5 6 5 2 1 6m-6-8L6 19H2"/>
+    </symbol>
+    <symbol id="i-strain" viewBox="0 0 24 24">
+      <path d="M3 4c6 4 12 4 18 0-3 6-3 10 0 16-6-4-12-4-18 0 3-6 3-10 0-16ZM9 7q2 5 0 10m6-10q-2 5 0 10M5.4 12h13.2"/>
+    </symbol>
+    <symbol id="i-full" viewBox="0 0 24 24">
+      <path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5"/><circle cx="12" cy="12" r="2.2"/>
+    </symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24">
+      <path d="M5.3 6.7a8.4 8.4 0 1 1-1.5 8M5.3 2v4.7H10"/><circle cx="12" cy="12" r="1.25"/>
+    </symbol>
+    <symbol id="i-hide" viewBox="0 0 24 24">
+      <path d="M3 3l18 18M9 5.6c5.5-1.2 10 1.7 13 6.4a21 21 0 0 1-3.4 4.1M5.6 8a18 18 0 0 0-3.6 4c4.7 6.9 9.5 7.5 14.1 5.6M9.5 9.5a3.5 3.5 0 0 0 5 5"/>
+    </symbol>
+    <symbol id="i-show" viewBox="0 0 24 24">
+      <path d="M2 12q10-13.5 20 0-10 13.5-20 0Z"/><circle cx="12" cy="12" r="3.4"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.25"/><path fill="currentColor" stroke="none" d="M10 7.5v9l7-4.5Z"/>
+    </symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.25"/><path d="M10 9v6m4-6v6"/>
+    </symbol>
+    <symbol id="i-options" viewBox="0 0 24 24">
+      <path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-mouse" viewBox="0 0 24 24">
+      <rect x="5" y="2" width="14" height="20" rx="7"/><path d="M5 11h14M12 2v9"/>
+    </symbol>
+  </svg>
+
+  <main id="cloth-lab" aria-label="VESPER Cloth Lab">
+    <canvas id="studio" aria-label="Interactive cloth simulation. Drag a garment to pull it or drag the background to orbit.">
+      An interactive 3D fitting mannequin wearing a shirt and boxers.
+    </canvas>
+    <div id="hud" hidden>
+      <section class="console" aria-label="Cloth controls">
+        <header class="brand">
+          <svg class="wordmark" viewBox="0 0 164 32" aria-hidden="true"><use href="#vesper-mark"/></svg>
+          <h1><span class="sr-only">VESPER </span>Cloth Lab</h1>
+        </header>
+        <div id="deck">
+          <div class="garments" role="group" aria-label="Selected garment">
+            <button id="boxers" aria-pressed="true" aria-keyshortcuts="1">
+              <svg aria-hidden="true"><use href="#i-boxers"/></svg>Boxers<kbd>1</kbd>
+            </button>
+            <button id="shirt" aria-pressed="false" aria-keyshortcuts="2">
+              <svg aria-hidden="true"><use href="#i-shirt"/></svg>Shirt<kbd>2</kbd>
+            </button>
+          </div>
+          <div class="dressing">
+            <div id="travel">
+              <div class="ends" aria-hidden="true"><span>On</span><span id="stage"></span><span>Off</span></div>
+              <div class="rail">
+                <span class="rail-bg"></span><span class="progress"></span>
+                <span class="target"></span><span class="thumb"></span>
+                <input id="position" type="range" min="0" max="1000" step="1" value="0" aria-label="Boxers removal progress">
+              </div>
+            </div>
+            <button id="toggle" aria-keyshortcuts="Space"><span>Take off boxers</span><kbd>Space</kbd></button>
+          </div>
+          <div id="settings">
+            <div class="colors" role="group" aria-label="Garment color">
+              <svg aria-hidden="true"><use href="#i-drop"/></svg>
+              <span>Color</span>
+              <div class="swatches">
+                <button aria-label="Teal" title="Teal" data-color="0" aria-pressed="true"></button>
+                <button aria-label="Berry" title="Berry" data-color="1" aria-pressed="false"></button>
+                <button aria-label="Indigo" title="Indigo" data-color="2" aria-pressed="false"></button>
+              </div>
+              <kbd title="Cycle colors">C</kbd>
+            </div>
+            <div class="switches">
+              <button data-option="wind" role="switch" aria-checked="false" aria-keyshortcuts="W">
+                <svg aria-hidden="true"><use href="#i-wind"/></svg>Wind<i></i><kbd>W</kbd>
+              </button>
+              <button data-option="motion" role="switch" aria-checked="false" aria-keyshortcuts="M">
+                <svg aria-hidden="true"><use href="#i-motion"/></svg>Body motion<i></i><kbd>M</kbd>
+              </button>
+              <button data-option="stress" role="switch" aria-checked="false" aria-keyshortcuts="S">
+                <svg aria-hidden="true"><use href="#i-strain"/></svg>Show strain<i></i><kbd>S</kbd>
+              </button>
+            </div>
+            <div class="view-options">
+              <button data-option="full" role="switch" aria-checked="false" aria-keyshortcuts="F">
+                <svg aria-hidden="true"><use href="#i-full"/></svg>Full body<i></i><kbd>F</kbd>
+              </button>
+              <button id="reset" aria-keyshortcuts="R"><svg aria-hidden="true"><use href="#i-reset"/></svg>Reset<kbd>R</kbd></button>
+            </div>
+          </div>
+          <div class="dock">
+            <button id="cycle" aria-keyshortcuts="T">
+              <svg aria-hidden="true"><use href="#i-play"/></svg><span>Play sleeve demo</span><kbd>T</kbd>
+            </button>
+            <button id="more" aria-label="More controls" aria-expanded="false" aria-controls="settings">
+              <svg aria-hidden="true"><use href="#i-options"/></svg><span>Controls</span>
+            </button>
+            <button id="hide" aria-keyshortcuts="H" aria-label="Hide controls" title="Hide controls">
+              <svg aria-hidden="true"><use href="#i-hide"/></svg><span>Hide controls</span><kbd>H</kbd>
+            </button>
+          </div>
+          <p id="guide" aria-live="polite">Drag the waistband up or down</p>
+        </div>
+      </section>
+
+      <aside class="metrics" aria-label="Live rendering statistics">
+        <div class="readout">
+          <span id="mode">WebGPU</span>
+          <span class="rate"><span id="fps">—</span> FPS</span>
+        </div>
+        <div class="vertices">
+          <div class="total"><span>Cloth vertices</span><strong>14,760</strong></div>
+          <div><span>Boxers</span><span>6,671</span></div>
+          <div><span>Shirt</span><span>8,089</span></div>
+        </div>
+      </aside>
+      <aside class="notes" aria-label="Fabric and camera controls">
+        <section id="scale" aria-label="Fabric strain color scale" hidden>
+          <span>Fabric strain</span>
+          <div class="spectrum" aria-hidden="true"></div>
+          <div class="ticks"><span>0%</span><span>10%</span><span>20%</span><span>30%+</span></div>
+        </section>
+        <ul class="pointer-help">
+          <li><svg aria-hidden="true"><use href="#i-mouse"/><circle cx="9" cy="7" r="1.5"/></svg>Drag fabric to pull</li>
+          <li><svg aria-hidden="true"><use href="#i-mouse"/><circle cx="15" cy="7" r="1.5"/></svg>Right-drag to orbit</li>
+          <li><svg aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="7"/><rect x="10.5" y="5" width="3" height="6" rx="1.5"/></svg>Scroll to zoom</li>
+        </ul>
+        <p class="touch-help">Pull fabric · Drag the background to orbit · Pinch to zoom</p>
+      </aside>
+    </div>
+    <button id="restore" aria-keyshortcuts="H" aria-label="Show controls" title="Show controls" hidden>
+      <svg aria-hidden="true"><use href="#i-show"/></svg><span>Show controls</span><kbd>H</kbd>
+    </button>
+
+    <section id="startup">
+      <div class="startup-content">
+        <svg class="wordmark" viewBox="0 0 164 32" aria-label="VESPER" role="img"><use href="#vesper-mark"/></svg>
+        <p class="startup-title">Cloth Lab</p>
+        <div class="loader" aria-hidden="true"></div>
+        <p id="message" role="status">Preparing the simulation…</p>
+        <button id="retry" hidden>Try again</button>
+        <noscript>Enable JavaScript to run the cloth simulation.</noscript>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

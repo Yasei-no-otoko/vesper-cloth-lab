@@ -1,0 +1,65 @@
+body:has(#preview) {
+  background: radial-gradient(ellipse at 40% 33%, #173237, #060e11 76%);
+  min-height: 100dvh;
+}
+#preview {
+  margin: auto;
+  padding: clamp(22px, 5dvh, 64px) 0;
+  width: min(92vw, 118dvh, 1140px);
+  color: #f4f0e8;
+  font: 400 1rem/1.5 "DM Sans", sans-serif;
+}
+#preview p, #preview h1 { margin: 0; }
+#preview header, #preview footer, #preview nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+#preview header { margin-bottom: 1.2rem; }
+#preview h1 { font: 400 clamp(2.45rem, 5.8vw, 4.25rem)/1 "Libre Caslon Display", serif; }
+#preview h1 span {
+  display: block;
+  font: 400 .92rem/1.5 "DM Sans", sans-serif;
+  letter-spacing: .32em;
+  color: #f4d399;
+}
+#preview .medium { font-size: .9rem; color: #f4d399; }
+#preview video {
+  display:block;
+  width:100%;
+  aspect-ratio:16/9;
+  border-radius:8px;
+  background:#061116;
+  outline:1px solid #8cb4b73b;
+}
+#preview nav { justify-content: start; gap: clamp(.9rem, 4vw, 2.8rem); border-bottom: 1px solid #83afa933; }
+#preview button {
+  cursor:pointer;
+  padding:.95rem 0;
+  border:0;
+  font:500 1rem "DM Sans",sans-serif;
+  color:inherit;
+  background:none;
+}
+#preview button span { color:#b6ceca; margin-right:.25rem; font-size:.86rem; font-variant-numeric: tabular-nums; }
+#preview button:hover, #preview a { color: #f4d399; }
+#preview footer { margin-top: 1rem; }
+#preview footer p { flex: 1 1 23rem; }
+#preview .retry {
+  padding:.62rem 1.25rem;
+  border-radius:7px;
+  background:#f4d399;
+  color:#101e24;
+  font-weight:600;
+  text-decoration:none;
+}
+#preview .summary { max-width: 70ch; margin: 1.2rem 0 .7rem; color:#b6cccf; line-height:1.6; }
+#preview .download { font-size:.9rem; text-underline-offset:3px; }
+@media(max-width:530px) {
+  #preview button span { display:block; text-align:left; }
+  #preview nav { justify-content:space-around; }
+  #preview .retry { text-align:center; width:100%; }
+}
+#preview button:disabled { opacity:.6; cursor:wait; }

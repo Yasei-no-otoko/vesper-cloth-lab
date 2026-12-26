@@ -1,0 +1,8 @@
+# Preserve the source bytes used in the published static package.
+* text=auto eol=lf
+src/unpack.js -text diff whitespace=cr-at-eol
+*.wasm binary
+*.vcz binary
+*.woff2 binary
+*.jpg binary
+*.mp4 binary

@@ -1,0 +1,10 @@
+/dist/
+/assets/atelier.bin
+__pycache__/
+*.pyc
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+/check.mjs
